@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.17.1](https://github.com/snakemake-workflows/dna-seq-benchmark/compare/v1.17.0...v1.17.1) (2026-12-16)
+
+
+### Performance Improvements
+
+* autobump conda envs ([#184](https://github.com/snakemake-workflows/dna-seq-benchmark/issues/184)) ([bbe3107](https://github.com/snakemake-workflows/dna-seq-benchmark/commit/bbe31075039164314884e718641bec0e9be13815))
+* autobump conda envs ([#188](https://github.com/snakemake-workflows/dna-seq-benchmark/issues/188)) ([aadec8f](https://github.com/snakemake-workflows/dna-seq-benchmark/commit/aadec8fa08feed4fe5a511fef7148f582dfca40f))
+* autobump conda envs ([#190](https://github.com/snakemake-workflows/dna-seq-benchmark/issues/190)) ([6131aea](https://github.com/snakemake-workflows/dna-seq-benchmark/commit/6131aea9a42d3c99722b87349e33f9355b3c238d))
+* autobump snakemake wrappers ([#183](https://github.com/snakemake-workflows/dna-seq-benchmark/issues/183)) ([c4c6b89](https://github.com/snakemake-workflows/dna-seq-benchmark/commit/c4c6b8933f0f7034e240bb6727757112113d61f9))
+* autobump snakemake wrappers ([#187](https://github.com/snakemake-workflows/dna-seq-benchmark/issues/187)) ([c3419ac](https://github.com/snakemake-workflows/dna-seq-benchmark/commit/c3419ac92b45ff32a437b7e54751f729c3007eb4))
+* autobump snakemake wrappers ([#189](https://github.com/snakemake-workflows/dna-seq-benchmark/issues/189)) ([22d8fe3](https://github.com/snakemake-workflows/dna-seq-benchmark/commit/22d8fe34f7d7f7ab19bb21722daff5880ec1f302))
+* swap vatools to conda package and enable auto-update of its env ([#185](https://github.com/snakemake-workflows/dna-seq-benchmark/issues/185)) ([f96375f](https://github.com/snakemake-workflows/dna-seq-benchmark/commit/f96375fe0e37aabad569ec42f145c1820b0c7a58))
+
 ## [1.17.0](https://github.com/snakemake-workflows/dna-seq-benchmark/compare/v1.16.0...v1.17.0) (2026-07-14)
 
 
