@@ -3,7 +3,7 @@ channels:
   - nodefaults
 dependencies:
   - pandas =3.1.2
-  - python =3.15.2
+  - python =3.15.3
   - scipy =1.18.1
-  - scikit-learn =1.9.1
+  - scikit-learn =1.10.0
   - statsmodels =0.15.0

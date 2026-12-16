@@ -4,4 +4,4 @@ channels:
   - nodefaults
 dependencies:
   - bcftools =1.25
-  - vatools =6.0.1
+  - vatools =6.1.0
