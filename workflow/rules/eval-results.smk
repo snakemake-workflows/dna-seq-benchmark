@@ -39,7 +39,7 @@ rule extract_fp_fn_tp:
         expression=get_fp_fn_expression,
         extra="",
     wrapper:
-        "v9.9.0/bio/vembrane/table"
+        "v9.20.0/bio/vembrane/table"
 
 
 ## Reformat Somatic Tables
