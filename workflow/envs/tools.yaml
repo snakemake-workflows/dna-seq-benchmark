@@ -5,6 +5,6 @@ channels:
 dependencies:
   - bcftools =1.25
   - samtools =1.25
-  - curl =8.23.0
+  - curl =8.24.0
   - bedtools =2.31.1
   - ucsc-liftover =502
