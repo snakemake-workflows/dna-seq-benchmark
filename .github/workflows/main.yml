@@ -63,4 +63,4 @@ jobs:
       with:
         directory: .test
         snakefile: workflow/Snakefile
-        args: "--configfile config/local-config.yaml --use-conda --show-failed-logs --cores 3 --conda-cleanup-pkgs cache"
+        args: "--configfile .test/config/local-config.yaml --use-conda --show-failed-logs --cores 3 --conda-cleanup-pkgs cache"
