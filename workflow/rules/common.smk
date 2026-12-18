@@ -90,7 +90,7 @@ high_coverages = {
 # top of the ncbench results without changing them.
 mode = config.get("mode", "ncbench")
 if mode not in ("ncbench", "local"):
-    raise ValueError(f"Invalid mode {mode!r}. Choose 'ncbench' or 'local'.")
+    raise ValueError(f"Invalid mode '{mode}'. Choose 'ncbench' or 'local'.")
 
 # Fine coverage quantization (local only): 5x steps up to 350x, then one open
 # interval. MAPQ matches the stratification run so both tracks use the same reads.
