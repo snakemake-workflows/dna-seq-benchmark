@@ -40,6 +40,7 @@ def get_vaf_from_record(record, field, name):
     except (ValueError, TypeError):
         return float('nan')
 
+
 cmp = CompareExistence()
 varfile = pysam.VariantFile(snakemake.input.calls)
 truth = pysam.VariantFile(snakemake.input.truth)
@@ -59,20 +60,61 @@ else:
     vaf_field_name_truth = None
 
 
-def _get_vaf(record, varfile, vaf_field, vaf_field_name):
-    """Fetch VAF from a variant file."""
+def _match_allele_index(rec, alts):
+    """Index of any allele in `alts` within `rec.alts`, or None.
+
+    `alts` is the frozenset on the Classification; every yielded classification
+    already carries exactly one allele.
+    """
+    if rec.alts is None:
+        return None
+    for i, a in enumerate(rec.alts):
+        if a in alts:
+            return i
+    return None
+
+
+def _fetch_for_allele(varfile, record, alts, vaf_field, vaf_field_name):
+    """VAF of the query/truth record that actually carries `alts`.
+
+    A locus can be covered by several records with different ALT alleles, each
+    with its own VAF. Taking simply the first overlapping record would attach
+    another allele's VAF to this row, and once coverage is multiplied in that
+    becomes a wrong callability score. So match REF and ALT, and take the
+    per-allele element when the field is Number=A.
+    """
     if vaf_field is None:
-        return float('nan')
+        return float("nan")
     try:
-        r = list(varfile.fetch(record.contig, record.start, record.stop))
-        if len(r) > 0:
-            r = r[0]
-        else:
-            return float('nan')
-        vaf = r.info[vaf_field_name] if vaf_field == "INFO" else r.samples[0][vaf_field_name]
-        return vaf
-    except (KeyError, IndexError):
-        return float('nan')
+        for rec in varfile.fetch(record.contig, record.start, record.stop):
+            if rec.ref != record.ref:
+                continue
+            idx = _match_allele_index(rec, alts)
+            if idx is None:
+                continue
+            value = (
+                rec.info[vaf_field_name]
+                if vaf_field == "INFO"
+                else rec.samples[0][vaf_field_name]
+            )
+            value = _per_allele_value(value, idx)
+            if value is not None:
+                return value
+    except (KeyError, IndexError, ValueError):
+        pass
+    return float("nan")
+
+
+def _per_allele_value(value, idx):
+    """Pick element idx if value is a per-allele sequence, else value itself."""
+    if isinstance(value, (list, tuple)) or (
+        hasattr(value, "__len__") and not isinstance(value, str)
+    ):
+        try:
+            return value[idx] if idx < len(value) else None
+        except TypeError:
+            return value
+    return value
 
 
 def _gt_str(gt):
@@ -102,43 +144,50 @@ with open(snakemake.output[0], "w", newline="") as outfile:
                 classification = "FP"
                 truth_gt = "0/0"
                 query_gt = "0/1" if is_het(record, 1, c.variant) else "1/1"
-                if vaf_field_query is not None:
-                    r = list(query.fetch(record.contig, record.start, record.stop))
-                    if len(r) > 0:
-                        r = r[0]
-                    vaf = get_vaf_from_record(r, vaf_field_query, vaf_field_name_query)
-                else:
-                    # No VAF information available -> float na
-                    vaf = float('nan')
+                vaf = _fetch_for_allele(
+                    query, record, c.variant.alts, vaf_field_query, vaf_field_name_query
+                )
 
             elif c.cls == Class.TP_query and snakemake.wildcards.classification == "tp":
                 classification = "TP"
                 truth_gt = _gt_str(record.samples[0].get("GT", [None, None]))
                 query_gt = _gt_str(record.samples[1].get("GT", [None, None]))
                 # For TP, try VAF from query first, fall back to truth
-                vaf = _get_vaf(record, query, vaf_field_query, vaf_field_name_query)
-                if vaf != vaf and vaf_field_truth is not None:
-                    vaf = _get_vaf(record, truth, vaf_field_truth, vaf_field_name_truth)
+                vaf = _fetch_for_allele(
+                    query, record, c.variant.alts, vaf_field_query, vaf_field_name_query
+                )
+                if vaf != vaf:
+                    vaf = _fetch_for_allele(
+                        truth,
+                        record,
+                        c.variant.alts,
+                        vaf_field_truth,
+                        vaf_field_name_truth,
+                    )
 
-            elif c.cls == Class.TP_truth and snakemake.wildcards.classification == "tp-baseline":
+            elif (
+                c.cls == Class.TP_truth
+                and snakemake.wildcards.classification == "tp-baseline"
+            ):
                 classification = "TP-BASELINE"
                 truth_gt = _gt_str(record.samples[0].get("GT", [None, None]))
                 query_gt = _gt_str(record.samples[1].get("GT", [None, None]))
                 # For TP-baseline, use truth VAF
-                vaf = _get_vaf(record, truth, vaf_field_truth, vaf_field_name_truth)
+                vaf = _fetch_for_allele(
+                    truth,
+                    record,
+                    c.variant.alts,
+                    vaf_field_truth,
+                    vaf_field_name_truth,
+                )
 
             elif c.cls == Class.FN and snakemake.wildcards.classification == "fn":
                 classification = "FN"
                 truth_gt = "0/1" if is_het(record, 0, c.variant) else "1/1"
                 query_gt = ""
-                if vaf_field_truth is not None:
-                    r = list(truth.fetch(record.contig, record.start, record.stop))
-                    if len(r) > 0:
-                        r = r[0]
-                    vaf = get_vaf_from_record(r, vaf_field_truth, vaf_field_name_truth)
-                else:
-                    # No VAF information available -> float na
-                    vaf = float('nan')
+                vaf = _fetch_for_allele(
+                    truth, record, c.variant.alts, vaf_field_truth, vaf_field_name_truth
+                )
             else:
                 continue
 

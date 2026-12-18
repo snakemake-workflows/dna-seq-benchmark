@@ -86,6 +86,17 @@ high_coverages = {
     "hc_very_high": 300,
 }
 
+# ncbench is compatible with the NCBench platform; local adds follow-up rules on
+# top of the ncbench results without changing them.
+mode = config.get("mode", "ncbench")
+if mode not in ("ncbench", "local"):
+    raise ValueError(f"Invalid mode '{mode}'. Choose 'ncbench' or 'local'.")
+
+# Fine coverage quantization (local only): 5x steps up to 350x, then one open
+# interval. MAPQ matches the stratification run so both tracks use the same reads.
+continuous_coverage_mapq = 59
+continuous_coverage_steps = list(range(5, 351, 5))
+
 
 common_src = [
     workflow.source_path("../scripts/common/__init__.py"),
@@ -681,6 +692,64 @@ def get_collect_stratifications_fp_fn_input(wildcards):
         cov=get_nonempty_coverages(wildcards),
         classification=_get_fp_fn_classifications(wildcards),
     )
+
+
+# --- Continuous coverage annotation (local mode only) ---
+
+
+def get_continuous_coverage_quantize(wildcards=None):
+    """mosdepth --quantize string: 0:1 keeps single-read positions apart, the
+    trailing colon puts everything above the last step into one open interval."""
+    return ":".join(str(s) for s in sorted({0, 1, *continuous_coverage_steps})) + ":"
+
+
+def get_continuous_coverage_arguments(wildcards=None):
+    return f"--mapq {continuous_coverage_mapq}"
+
+
+def get_continuous_coverage(wildcards):
+    benchmark = config["variant-calls"][wildcards.callset]["benchmark"]
+    return f"results/coverage-continuous/{benchmark}/coverage.quantized.bed.gz"
+
+
+def get_continuous_coverage_index(wildcards):
+    return f"{get_continuous_coverage(wildcards)}.tbi"
+
+
+def get_continuous_coverage_rename_map(wildcards):
+    # Aligns a UCSC style coverage track with the Ensembl style variant tables.
+    build = config["variant-calls"][wildcards.callset].get("genome-build", "grch38")
+    return workflow.source_path(f"../resources/rename-contigs/{build}_ucsc2ensembl.txt")
+
+
+def get_collect_coverage_annotated_input(wildcards):
+    return expand(
+        "results/fp-fn-cov-ann/callsets/{{callset}}/{cov}.{{classification}}.tsv",
+        cov=get_nonempty_coverages(wildcards),
+        classification=_get_fp_fn_classifications(wildcards),
+    )
+
+
+def get_coverage_annotation_targets(wildcards=None):
+    if mode != "local":
+        return []
+    classifications = ["fp", "fn", "tp", "tp-baseline"]
+    return expand(
+        "results/fp-fn-cov-ann/callsets/{callset}.{classification}.tsv",
+        callset=used_callsets,
+        classification=classifications,
+    ) + expand(
+        # the report uses the annotated table, keep the ncbench one in the DAG
+        "results/fp-fn/callsets/{callset}.{classification}.tsv",
+        callset=used_callsets,
+        classification=classifications,
+    )
+
+
+def get_fp_fn_callset_report_table(wildcards):
+    """Annotated table in local mode (same rows, two extra columns)."""
+    prefix = "fp-fn-cov-ann" if mode == "local" else "fp-fn"
+    return f"results/{prefix}/callsets/{{callset}}.{{classification}}.tsv"
 
 
 def get_fp_fn_reports(wildcards):
