@@ -42,13 +42,14 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    # Local mode is ncbench mode plus the follow-up rules, so one run covers both.
+    # .test/config/config.yaml sets mode: local, so one run builds ncbench plus
+    # the local-mode follow-up rules.
     - name: Test workflow
       uses: snakemake/snakemake-github-action@v2.1.2
       with:
         directory: .test
         snakefile: workflow/Snakefile
-        args: "--configfile .test/config/local-config.yaml --use-conda --show-failed-logs --cores 3 --conda-cleanup-pkgs cache"
+        args: "--use-conda --show-failed-logs --cores 3 --conda-cleanup-pkgs cache"
 
     # The run above would still pass if a local-mode rule leaked into ncbench mode,
     # because it only ever builds the superset. This fails fast if that happens.
@@ -56,7 +57,7 @@ jobs:
       working-directory: .test
       run: |
         snakemake --snakefile ../workflow/Snakefile --dry-run --cores 1 \
-          | tee /tmp/jobs.txt
+          --config mode=ncbench | tee /tmp/jobs.txt
         if grep -qE "^(mosdepth_continuous|index_continuous_coverage|annotate_coverage|collect_coverage_annotated) " /tmp/jobs.txt; then
           echo "::error::local-mode rules must not run in ncbench mode"
           exit 1
