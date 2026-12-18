@@ -1,0 +1,4 @@
+# Local-mode test. Snakemake merges this with config/config.yaml, so it only
+# carries the delta: the ncbench rules run as usual and the local-mode follow-up
+# rules are added on top.
+mode: local
