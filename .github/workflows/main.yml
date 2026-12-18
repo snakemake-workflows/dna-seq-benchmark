@@ -55,3 +55,12 @@ jobs:
         directory: .test
         snakefile: workflow/Snakefile
         args: "--report report.zip"
+
+    # Local mode reuses the .test directory: resources/ is not namespaced by mode
+    # and is already downloaded by the run above, only its own outputs are built.
+    - name: Test local mode
+      uses: snakemake/snakemake-github-action@v2.1.2
+      with:
+        directory: .test
+        snakefile: workflow/Snakefile
+        args: "--configfile config/local-config.yaml --use-conda --show-failed-logs --cores 3 --conda-cleanup-pkgs cache"

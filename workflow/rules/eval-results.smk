@@ -231,7 +231,7 @@ rule report_fp_fn:
 
 rule report_fp_fn_callset:
     input:
-        table="results/fp-fn/callsets/{callset}.{classification}.tsv",
+        table=get_fp_fn_callset_report_table,
         config=workflow.source_path(
             "../resources/datavzrd/fp-fn-per-callset-config.yte.yaml"
         ),

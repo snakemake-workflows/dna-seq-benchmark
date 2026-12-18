@@ -61,6 +61,20 @@ views:
           predicted_genotype:
             optional: true
             display-mode: hidden
+        # Present only when coverage-annotation is enabled in the config.
+        coverage_continuous:
+          optional: true
+          display-mode: normal
+          plot:
+            ticks:
+              scale: linear
+        callability:
+          optional: true
+          display-mode: normal
+          precision: 1
+          plot:
+            ticks:
+              scale: linear
         class:
           optional: true
           display-mode: hidden
