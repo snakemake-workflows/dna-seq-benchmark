@@ -35,7 +35,7 @@ if _invalid_raw_callsets:
         + ", ".join(f"{name}: {path}" for name, path in _invalid_raw_callsets)
         + ". Convert with e.g. 'bcftools view -Oz -o calls.vcf.gz calls.vcf' or "
         "'bcftools view -Ob -o calls.bcf calls.vcf', and index the result with "
-        "'bcftools index calls.vcf.gz' or 'bcftools index calls.bcf'."
+        "'bcftools index --tbi calls.vcf.gz' or 'bcftools index calls.bcf'."
     )
 
 benchmarks.update(config.get("custom-benchmarks", dict()))
