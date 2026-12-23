@@ -16,6 +16,28 @@ benchmarks = presets["benchmarks"]
 genomes = presets["genomes"]
 callsets = config.get("variant-calls", dict())
 
+# Raw callsets must be bgzipped VCF or BCF (see config/README.md). The workflow does
+# not convert plain VCF input, so reject it here instead of failing deep in the DAG.
+_invalid_raw_callsets = [
+    (name, path)
+    for name, callset in callsets.items()
+    for path in (
+        callset.get("path", "").values()
+        if isinstance(callset.get("path", ""), dict)
+        else [callset.get("path", "")]
+    )
+    if not path.endswith((".vcf.gz", ".bcf"))
+]
+if _invalid_raw_callsets:
+    raise ValueError(
+        "Raw variant calls given in variant-calls must be bgzipped VCF (.vcf.gz) or "
+        "BCF (.bcf): "
+        + ", ".join(f"{name}: {path}" for name, path in _invalid_raw_callsets)
+        + ". Convert with e.g. 'bcftools view -Oz -o calls.vcf.gz calls.vcf' or "
+        "'bcftools view -Ob -o calls.bcf calls.vcf', and index the result with "
+        "'bcftools index calls.vcf.gz' or 'bcftools index calls.bcf'."
+    )
+
 benchmarks.update(config.get("custom-benchmarks", dict()))
 used_benchmarks = {callset["benchmark"] for callset in callsets.values()}
 
@@ -255,13 +277,9 @@ def get_raw_callset_index(wildcards):
     callset = config["variant-calls"][wildcards.callset]
     path = callset["path"]
     if isinstance(path, dict):
-        if path["snvs"].split(".")[-1] == "bcf":
-            suffix = ".csi"
-        else:
-            suffix = ".tbi"
         return {
-            "snvs": f"{path['snvs']}{suffix}",
-            "indels": f"{path['indels']}{suffix}",
+            vartype: f"{p}{'.csi' if p.endswith('.bcf') else '.tbi'}"
+            for vartype, p in path.items()
         }
     return path
 

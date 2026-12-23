@@ -145,7 +145,7 @@ rule restrict_to_reference_contigs:
     input:
         calls=lambda wildcards: get_vaf_calculated_input(wildcards, wildcards.callset),
         calls_index=lambda wildcards: (
-            f"results/calculate-vaf/{wildcards.callset}.bcf.csi"
+            f"results/calculate-vaf/{wildcards.callset}.added-vaf.bcf.csi"
             if get_vaf_calc_status(wildcards)
             else f"results/filtered-variants/{wildcards.callset}.bcf.csi"
         ),
@@ -157,7 +157,7 @@ rule restrict_to_reference_contigs:
     conda:
         "../envs/tools.yaml"
     shell:
-        "(bcftools view --regions $(cut -f1 {input.ref_index} | tr '\\n' ',') {input.calls} |"
+        "(bcftools view -Ob --regions $(cut -f1 {input.ref_index} | tr '\\n' ',') {input.calls} |"
         " bcftools reheader -f {input.ref_index} > {output}) 2> {log}"
 
 
@@ -210,17 +210,6 @@ rule stratify_results:
         "(bedtools intersect -b {input.regions} -a "
         "<(bcftools view {input.variants}) -wa -f 1.0 -header | "
         "bcftools view -Oz > {output}) 2> {log}"
-
-
-rule index_stratified_truth:
-    input:
-        "results/variants/{benchmark}.truth.cov-{cov}.vcf.gz",
-    output:
-        "results/variants/{benchmark}.truth.cov-{cov}.vcf.gz.csi",
-    log:
-        "logs/bcftools-index/{benchmark}.truth.{cov}.log",
-    wrapper:
-        "v9.19.5/bio/bcftools/index"
 
 
 checkpoint stat_truth:

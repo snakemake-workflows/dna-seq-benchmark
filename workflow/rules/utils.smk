@@ -18,6 +18,8 @@ rule index_vcf:
         "{prefix}.vcf.gz.tbi",
     log:
         "logs/bcftools-index-vcf/{prefix}.log",
+    conda:
+        "../envs/tools.yaml"
     wrapper:
         "v9.19.5/bio/bcftools/index"
 
@@ -29,6 +31,8 @@ rule index_bcf:
         "{prefix}.bcf.csi",
     log:
         "logs/bcftools-index-bcf/{prefix}.log",
+    conda:
+        "../envs/tools.yaml"
     wrapper:
         "v9.19.5/bio/bcftools/index"
 
