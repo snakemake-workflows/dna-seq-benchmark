@@ -2,6 +2,17 @@
 
 Please follow the instructions in the template `config.yaml`.
 
+## Accepted input formats for variant calls
+
+Files in `variant-calls` must be bgzipped VCF (`.vcf.gz`) or BCF (`.bcf`). Plain `.vcf` is not accepted and is rejected on workflow start.
+
+Each file needs an index next to it: `calls.vcf.gz.tbi` or `calls.bcf.csi`, since `merge_callsets` runs `bcftools concat` over the snvs and indels files. Create them with:
+
+```bash
+bcftools view -Oz -o calls.vcf.gz calls.vcf && bcftools index --tbi calls.vcf.gz
+bcftools view -Ob -o calls.bcf calls.vcf && bcftools index calls.bcf
+```
+
 ## VAF (Variant Allele Frequency) Calculation
 
 If your variant-calling pipeline does not write a `VAF` FORMAT field to the VCF, you can have the workflow calculate it and inject it into the VCF automatically. This enables VAF-stratified precision/recall reporting.

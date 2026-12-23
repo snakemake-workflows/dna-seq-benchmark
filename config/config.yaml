@@ -16,7 +16,7 @@ variant-calls:
       site: University of Duisburg-Essen
     # Optional subcategory for separating callsets in the report. Comment out if not needed.
     subcategory: agilent
-    path: "path/to/unified.vcf.gz" # either path to a unified VCF file
+    path: "path/to/unified.vcf.gz" # either path to a unified .vcf.gz or .bcf file
     # OR, for separate files, use:
     # path:
     #   snvs: "path/to/snvs.vcf.gz"
