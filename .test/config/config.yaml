@@ -58,3 +58,8 @@ custom-benchmarks:
 limit-reads: true
 
 reference-genome: grch38
+
+# Local mode for CI, so the follow-up rules are exercised too. It is a strict
+# superset of ncbench mode; the guard step below dry-runs with `--config
+# mode=ncbench` to check that ncbench mode stays free of the follow-up rules.
+mode: local

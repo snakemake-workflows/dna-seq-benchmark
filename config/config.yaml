@@ -1,3 +1,9 @@
+# Benchmarking mode.
+#
+#   ncbench  the mode that is compatible with the NCBench platform (default).
+#   local    ncbench plus follow-up rules, e.g. the coverage annotation.
+mode: ncbench
+
 variant-calls:
   # Listing of callsets and corresponding paths, representing variant call results
   # from different pipelines or different configurations of the same pipeline.
@@ -43,6 +49,10 @@ custom-benchmarks:
     # Path to bam with the reads used for variant calling (alternatively, use fastqs above)
     # If both are given, bam is used.
     # The bam is assumed to be already duplicate-marked, sorted, and indexed.
+    # Its contig names must match the reference genome (Ensembl style, i.e. 1, 2, ...,
+    # X, Y, MT), because coverage is computed from this bam and is joined with the
+    # variant calls by chromosome and position. A bam using UCSC names (chr1, ...)
+    # would silently yield no coverage values.
     bam: path/to/sample.bam
     # Optiona path to bai. If not given, inferred from bam path.
     bai: path/to/sample.bam.bai

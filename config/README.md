@@ -91,3 +91,29 @@ The workflow will **not** recalculate VAF; it reads the field directly during pr
 ```bash
 bcftools view -h path/to/variant-calls.vcf.gz
 ```
+
+## Modes
+
+`ncbench` is compatible with the NCBench platform and stays as it is. `local`
+keeps all of that and adds follow-up rules on top, currently continuous coverage
+annotation.
+
+```yaml
+mode: local   # default: ncbench
+```
+
+## Continuous coverage annotation and callability score
+
+In `local` mode, mosdepth runs a second time with a fine quantization (5x steps up
+to 350x, `--mapq 59`) and appends two columns to every final FP/FN/TP row:
+
+| column | meaning |
+| --- | --- |
+| `coverage_continuous` | depth at the variant's start position (lower bound of the mosdepth interval, e.g. `25` for `25:30`) |
+| `callability` | `coverage_continuous * VAF`, the expected number of alternative-allele reads |
+
+Callability is NaN without a VAF field or outside the coverage track. Coverage is
+measured on the benchmark BAM, so a user-supplied `bam` must use the reference
+genome's contig names (Ensembl style: `1`, ..., `X`, `MT`). Outputs:
+`results/coverage-continuous/{benchmark}/` and `results/fp-fn-cov-ann/callsets/`.
+The per-callset FP/FN report uses the annotated tables, so both columns appear there.
