@@ -9,7 +9,7 @@ Files in `variant-calls` must be bgzipped VCF (`.vcf.gz`) or BCF (`.bcf`). Plain
 Each file needs an index next to it: `calls.vcf.gz.tbi` or `calls.bcf.csi`, since `merge_callsets` runs `bcftools concat` over the snvs and indels files. Create them with:
 
 ```bash
-bcftools view -Oz -o calls.vcf.gz calls.vcf && bcftools index calls.vcf.gz
+bcftools view -Oz -o calls.vcf.gz calls.vcf && bcftools index --tbi calls.vcf.gz
 bcftools view -Ob -o calls.bcf calls.vcf && bcftools index calls.bcf
 ```
 
