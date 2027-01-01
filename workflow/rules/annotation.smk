@@ -35,7 +35,7 @@ rule get_vep_plugins:
     params:
         release="116",
     wrapper:
-        "v9.19.5/bio/vep/plugins"
+        "v9.20.1/bio/vep/plugins"
 
 
 rule download_revel:
